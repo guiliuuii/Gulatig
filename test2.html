@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste 2</title></head>
+<body style="background:#111;color:#fff;font:20px sans-serif;padding:16px">
+<h2>Teste 2</h2>
+<button id="b" style="font-size:28px;padding:20px 30px">TOQUE AQUI</button>
+<pre id="log"></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const L=t=>{document.getElementById('log').textContent+=t+'\n'};
+window.onerror=(m,s,l)=>L('ERRO: '+m+' linha '+l);
+L('THREE: '+(typeof THREE));
+const r=new THREE.WebGLRenderer({antialias:true});
+r.xr.enabled=true;
+r.xr.setReferenceSpaceType('local-floor');
+const sc=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(70,1,0.05,100);
+const cube=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),new THREE.MeshBasicMaterial({color:0xff9f43}));
+cube.position.set(0,1.5,-1);sc.add(cube);
+let frames=0;
+r.setAnimationLoop(()=>{frames++;cube.rotation.y+=.02;r.render(sc,cam)});
+L('Renderer criado');
+document.getElementById('b').onclick=async()=>{
+ L('Toque recebido');
+ try{
+  const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
+  L('Sessao criada');
+  await r.xr.setSession(s);
+  L('setSession ok');
+  setTimeout(()=>{L('Quadros desenhados: '+frames);s.end()},3000);
+ }catch(e){L('Erro: '+e.name+' - '+e.message)}
+};
+</script></body></html>
